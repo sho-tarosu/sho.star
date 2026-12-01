@@ -1,0 +1,59 @@
+{
+  "texts": {
+    "title": "Face AR",
+    "description": [
+      "顔にイラストが表示されるARです。",
+      "カメラへのアクセス許可が必要です。",
+      "顔が正面に映るよう、明るい場所でご利用ください。"
+    ],
+    "warning": "周りに気を付けて\n明るい場所でご利用下さい",
+    "start": "はじめる",
+    "none": "なし",
+    "copyright": "© your name"
+  },
+  "logo": "",
+  "numFaces": 2,
+  "showNone": true,
+  "items": [
+    {
+      "id": "beanie",
+      "name": "ニット帽",
+      "layers": [
+        { "src": "assets/beanie.svg", "anchor": "forehead", "width": 1.45, "offsetY": -0.38 }
+      ]
+    },
+    {
+      "id": "glasses",
+      "name": "サングラス",
+      "layers": [
+        { "src": "assets/glasses.svg", "anchor": "eyes", "width": 1.15 }
+      ]
+    },
+    {
+      "id": "glasses-mustache",
+      "name": "メガネとヒゲ",
+      "layers": [
+        { "src": "assets/glasses.svg", "anchor": "eyes", "width": 1.15 },
+        { "src": "assets/mustache.svg", "anchor": "mouth", "width": 0.75, "offsetY": -0.1 }
+      ]
+    },
+    {
+      "id": "cat",
+      "name": "ねこ",
+      "thumb": "assets/cat-ears.svg",
+      "layers": [
+        { "src": "assets/cat-ears.svg", "anchor": "forehead", "width": 1.3, "offsetY": -0.2 },
+        { "src": "assets/blush.svg", "anchor": "nose", "width": 1.0, "offsetY": 0.05 }
+      ]
+    },
+    {
+      "id": "frame",
+      "name": "フレーム付き",
+      "thumb": "assets/frame.svg",
+      "layers": [
+        { "src": "assets/beanie.svg", "anchor": "forehead", "width": 1.45, "offsetY": -0.38 },
+        { "src": "assets/frame.svg", "anchor": "screen", "x": 0.5, "y": 0.1, "width": 1.0 }
+      ]
+    }
+  ]
+}

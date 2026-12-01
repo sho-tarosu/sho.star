@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e1e22">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Face AR">
+  <title>Face AR</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- カメラ映像（画面には直接出さず、canvas に描き直す） -->
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="stage"></canvas>
+
+  <!-- スタート画面 -->
+  <section id="intro" class="panel-wrap">
+    <div class="panel">
+      <img id="logo" class="logo" alt="" hidden>
+      <h1 id="title">Face AR</h1>
+      <div id="description" class="description"></div>
+      <div class="illust" aria-hidden="true">
+        <svg viewBox="0 0 120 80" width="150" height="100">
+          <circle cx="38" cy="30" r="16" fill="currentColor"/>
+          <path d="M12 76c0-16 12-26 26-26s26 10 26 26z" fill="currentColor"/>
+          <rect x="66" y="6" width="44" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="4"/>
+          <circle cx="88" cy="34" r="11" fill="currentColor"/>
+          <path d="M72 70c0-10 7-16 16-16s16 6 16 16z" fill="currentColor"/>
+        </svg>
+      </div>
+      <p id="warning" class="warning"></p>
+      <button id="startBtn" class="start-btn" type="button">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+        <span id="startLabel">はじめる</span>
+      </button>
+      <p id="status" class="status" role="status"></p>
+      <p id="copyright" class="copyright"></p>
+    </div>
+  </section>
+
+  <!-- カメラ画面の操作ボタン -->
+  <div id="controls" class="controls" hidden>
+    <button id="flipBtn" class="round-btn flip-btn" type="button" aria-label="カメラ切り替え">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 0 1 6-2.4M15.5 13a3.5 3.5 0 0 1-6 2.4M14.5 8.5v2.2h-2.2M9.5 17.5v-2.2h2.2"/></svg>
+    </button>
+
+    <div id="itemMenu" class="item-menu" hidden>
+      <div id="itemGrid" class="item-grid"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <span class="spacer"></span>
+      <button id="shutterBtn" class="shutter" type="button" aria-label="撮影">
+        <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+      </button>
+      <button id="itemBtn" class="round-btn item-btn" type="button" aria-label="アイテムを選ぶ">
+        <svg viewBox="0 0 48 24" width="52" height="26" aria-hidden="true"><path fill="currentColor" d="M2 8h44v3h-2a10 10 0 0 1-20 1 10 10 0 0 1-20-1H2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 撮影後のプレビュー -->
+  <section id="preview" class="panel-wrap" hidden>
+    <div class="panel preview-panel">
+      <img id="previewImg" alt="撮影した写真">
+      <p class="hint">長押しでも保存できます</p>
+      <div class="preview-actions">
+        <button id="saveBtn" class="start-btn small" type="button">保存・共有</button>
+        <button id="closePreviewBtn" class="start-btn small ghost" type="button">閉じる</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="flash" class="flash"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
