@@ -16,43 +16,43 @@
   "showNone": true,
   "items": [
     {
-      "id": "beanie",
-      "name": "ニット帽",
+      "id": "enishi",
+      "name": "帽子＋マスク",
+      "thumb": "assets/enishi-thumb.png",
       "layers": [
-        { "src": "assets/beanie.svg", "anchor": "forehead", "width": 1.45, "offsetY": -0.38 }
+        {
+          "src": "assets/enishi-full.png",
+          "anchor": "eyes",
+          "width": 1.567,
+          "offsetX": -0.047,
+          "offsetY": -0.11
+        }
       ]
     },
     {
-      "id": "glasses",
-      "name": "サングラス",
+      "id": "enishi-mask",
+      "name": "マスクだけ",
       "layers": [
-        { "src": "assets/glasses.svg", "anchor": "eyes", "width": 1.15 }
+        {
+          "src": "assets/enishi-mask.png",
+          "anchor": "eyes",
+          "width": 1.158,
+          "offsetX": -0.055,
+          "offsetY": 0.345
+        }
       ]
     },
     {
-      "id": "glasses-mustache",
-      "name": "メガネとヒゲ",
+      "id": "enishi-hat",
+      "name": "帽子だけ",
       "layers": [
-        { "src": "assets/glasses.svg", "anchor": "eyes", "width": 1.15 },
-        { "src": "assets/mustache.svg", "anchor": "mouth", "width": 0.75, "offsetY": -0.1 }
-      ]
-    },
-    {
-      "id": "cat",
-      "name": "ねこ",
-      "thumb": "assets/cat-ears.svg",
-      "layers": [
-        { "src": "assets/cat-ears.svg", "anchor": "forehead", "width": 1.3, "offsetY": -0.2 },
-        { "src": "assets/blush.svg", "anchor": "nose", "width": 1.0, "offsetY": 0.05 }
-      ]
-    },
-    {
-      "id": "frame",
-      "name": "フレーム付き",
-      "thumb": "assets/frame.svg",
-      "layers": [
-        { "src": "assets/beanie.svg", "anchor": "forehead", "width": 1.45, "offsetY": -0.38 },
-        { "src": "assets/frame.svg", "anchor": "screen", "x": 0.5, "y": 0.1, "width": 1.0 }
+        {
+          "src": "assets/enishi-hat.png",
+          "anchor": "eyes",
+          "width": 1.567,
+          "offsetX": -0.047,
+          "offsetY": -0.405
+        }
       ]
     }
   ]
