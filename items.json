@@ -76,6 +76,32 @@
           "offsetY": -0.405
         }
       ]
+    },
+    {
+      "id": "hair-black",
+      "name": "黒髪",
+      "layers": [
+        {
+          "src": "assets/hair-black.png",
+          "anchor": "eyes",
+          "width": 2.45,
+          "offsetX": -0.07,
+          "offsetY": -0.52
+        }
+      ]
+    },
+    {
+      "id": "hair-gold",
+      "name": "金髪",
+      "layers": [
+        {
+          "src": "assets/hair-gold.png",
+          "anchor": "eyes",
+          "width": 2.375,
+          "offsetX": 0.012,
+          "offsetY": -1.017
+        }
+      ]
     }
   ]
 }
