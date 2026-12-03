@@ -47,6 +47,28 @@
 | `offsetX` / `offsetY` | 基準点からのずらし量。単位は顔の幅（`offsetY: -0.3` で顔幅の 0.3 倍だけ上へ）。顔が傾くと一緒に傾きます |
 | `rotate` | 追加の回転（度） |
 
+### ボタンで一瞬で切り替える（変面）
+
+レイヤーに `variants` を書くと、画面左下の切り替えボタンを押すたびに、その中身が順番に入れ替わります（最後まで行くと最初に戻ります）。
+`variants` を持たないレイヤー（下の例では帽子）はそのまま残ります。ボタンの文字は `switchLabel` で変えられます。
+
+```json
+{
+  "id": "henmen",
+  "name": "変面",
+  "switchLabel": "変面",
+  "layers": [
+    { "anchor": "eyes", "variants": [
+      { "src": "assets/mask-a.png", "width": 1.15, "offsetY": 0.35 },
+      { "src": "assets/mask-b.png", "width": 1.38, "offsetY": 0.2 }
+    ]},
+    { "src": "assets/hat.png", "anchor": "eyes", "width": 1.57, "offsetY": -0.4 }
+  ]
+}
+```
+
+PC で試すときは、スペースキーでも切り替えられます。
+
 `anchor: "screen"` のときは、`x` / `y`（画面の左上が 0、右下が 1）と `width`（画面幅に対する割合）で位置を決めます。フレームやロゴを入れるときに使えます。
 
 その他の設定:

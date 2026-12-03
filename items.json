@@ -16,6 +16,38 @@
   "showNone": true,
   "items": [
     {
+      "id": "henmen",
+      "name": "変面",
+      "thumb": "assets/enishi-thumb.png",
+      "switchLabel": "変面",
+      "layers": [
+        {
+          "anchor": "eyes",
+          "variants": [
+            {
+              "src": "assets/enishi-mask.png",
+              "width": 1.158,
+              "offsetX": -0.055,
+              "offsetY": 0.345
+            },
+            {
+              "src": "assets/enishi-mask2.png",
+              "width": 1.38,
+              "offsetX": 0.03,
+              "offsetY": 0.2
+            }
+          ]
+        },
+        {
+          "src": "assets/enishi-hat.png",
+          "anchor": "eyes",
+          "width": 1.567,
+          "offsetX": -0.047,
+          "offsetY": -0.405
+        }
+      ]
+    },
+    {
       "id": "enishi",
       "name": "帽子＋マスク",
       "thumb": "assets/enishi-thumb.png",

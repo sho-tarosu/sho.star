@@ -31,6 +31,7 @@ const state = {
   config: null,
   images: new Map(),
   current: null,          // 選択中アイテム（null = なし）
+  variant: 0,             // 切り替えボタンを押した回数（variants の何番目を出すか）
   landmarker: null,
   stream: null,
   facing: "user",
@@ -50,9 +51,16 @@ async function loadConfig() {
   config.items = (config.items || []).map((item, i) => ({
     id: item.id || `item${i}`,
     ...item,
-    layers: (item.layers || []).map((l) => ({
-      anchor: "forehead", width: 1, offsetX: 0, offsetY: 0, rotate: 0, ...l,
-    })),
+    layers: (item.layers || []).map((l) => {
+      const layer = { anchor: "forehead", width: 1, offsetX: 0, offsetY: 0, rotate: 0, ...l };
+      // variants: 切り替えボタンで入れ替わる候補（例：マスク A → マスク B）
+      if (Array.isArray(l.variants) && l.variants.length) {
+        layer.variants = l.variants.map((v) => ({
+          anchor: layer.anchor, width: 1, offsetX: 0, offsetY: 0, rotate: 0, ...v,
+        }));
+      }
+      return layer;
+    }),
   }));
   return config;
 }
@@ -88,13 +96,13 @@ function loadImage(src) {
 
 async function preloadImages(config) {
   const srcs = new Set();
-  for (const item of config.items) for (const l of item.layers) srcs.add(l.src);
+  for (const item of config.items) for (const l of allLayers(item)) srcs.add(l.src);
   const loaded = await Promise.all([...srcs].map(async (s) => [s, await loadImage(s)]));
   state.images = new Map(loaded);
   // 必要なランドマーク番号を集めておく
   const idx = new Set([FACE_LEFT, FACE_RIGHT]);
   for (const item of config.items) {
-    for (const l of item.layers) (ANCHORS[l.anchor] || []).forEach((n) => idx.add(n));
+    for (const l of allLayers(item)) (ANCHORS[l.anchor] || []).forEach((n) => idx.add(n));
   }
   if (DEBUG) Object.values(ANCHORS).flat().forEach((n) => idx.add(n));
   state.neededIdx = [...idx];
@@ -131,8 +139,26 @@ function buildItemMenu(config) {
   state.tiles = tiles;
 }
 
+// variants を持つレイヤーは、その中身もすべて含めて列挙
+function allLayers(item) {
+  return item.layers.flatMap((l) => (l.variants ? l.variants : [l]));
+}
+
+// 今の切り替え状態で表示するレイヤーを返す
+function resolveLayer(l) {
+  return l.variants ? l.variants[state.variant % l.variants.length] : l;
+}
+
+function switchVariant() {
+  state.variant++;
+}
+
 function selectItem(item) {
   state.current = item;
+  state.variant = 0;
+  const canSwitch = !!item && item.layers.some((l) => l.variants);
+  $("switchBtn").hidden = !canSwitch;
+  $("switchLabel").textContent = item?.switchLabel || "変面";
   for (const [btn, it] of state.tiles || []) btn.setAttribute("aria-pressed", String(it === item));
 }
 
@@ -289,12 +315,13 @@ function render() {
   const faces = smoothFaces(state.faces);
   const item = state.current;
   if (item) {
-    const faceLayers = item.layers.filter((l) => l.anchor !== "screen");
+    const layers = item.layers.map(resolveLayer);
+    const faceLayers = layers.filter((l) => l.anchor !== "screen");
     for (const pts of faces) {
       const frame = faceFrame(pts);
       for (const l of faceLayers) drawFaceLayer(l, pts, frame);
     }
-    for (const l of item.layers) if (l.anchor === "screen") drawScreenLayer(l);
+    for (const l of layers) if (l.anchor === "screen") drawScreenLayer(l);
   }
   if (DEBUG) faces.forEach(drawDebug);
 }
@@ -399,6 +426,9 @@ async function init() {
   $("shutterBtn").addEventListener("click", capture);
   $("saveBtn").addEventListener("click", saveCapture);
   $("closePreviewBtn").addEventListener("click", () => { $("preview").hidden = true; });
+  // pointerdown で反応させて、押した瞬間に切り替わるようにする
+  $("switchBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); switchVariant(); });
+  document.addEventListener("keydown", (e) => { if (e.code === "Space" && state.running) switchVariant(); });
   $("flipBtn").addEventListener("click", async () => {
     try {
       await startCamera(state.facing === "user" ? "environment" : "user");

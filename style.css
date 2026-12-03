@@ -185,6 +185,18 @@ h1 {
 }
 .shutter:active { transform: scale(0.94); }
 
+.switch-btn {
+  width: 72px;
+  height: 72px;
+  background: rgba(40, 40, 44, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  touch-action: none;
+}
+.switch-btn:active { transform: scale(0.92); background: rgba(80, 80, 86, 0.95); }
+
 .item-btn {
   justify-self: end;
   width: 72px;

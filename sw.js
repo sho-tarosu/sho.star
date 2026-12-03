@@ -2,7 +2,7 @@
 // ・このサイト自身のファイル：ネットワーク優先（更新がすぐ反映される）、オフライン時はキャッシュ
 // ・顔認識ライブラリ/モデル（外部 CDN）：キャッシュ優先（URL にバージョンが入っていて中身が変わらないため）
 // 素材を差し替えたら VERSION を上げると古いキャッシュが消えます。
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `face-ar-${VERSION}`;
 const SHELL = [
   "./",
@@ -27,7 +27,10 @@ self.addEventListener("install", (event) => {
       if (config.logo) srcs.add(config.logo);
       for (const item of config.items || []) {
         if (item.thumb) srcs.add(item.thumb);
-        for (const l of item.layers || []) srcs.add(l.src);
+        for (const l of item.layers || []) {
+          if (l.src) srcs.add(l.src);
+          for (const v of l.variants || []) srcs.add(v.src);
+        }
       }
       await cache.addAll([...srcs]);
     } catch (e) {
