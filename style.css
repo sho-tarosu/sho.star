@@ -161,6 +161,45 @@ h1 {
   height: 60px;
 }
 
+.clean-btn {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  width: 60px;
+  height: 60px;
+}
+
+/* 撮影モード：画面全体でタップ・長押しを受け取る透明な板 */
+.clean-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.toast.fade { opacity: 0; }
+
 .bottom-bar {
   position: absolute;
   left: 0;

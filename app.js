@@ -146,11 +146,64 @@ function allLayers(item) {
 
 // 今の切り替え状態で表示するレイヤーを返す
 function resolveLayer(l) {
-  return l.variants ? l.variants[state.variant % l.variants.length] : l;
+  if (!l.variants) return l;
+  const n = l.variants.length;
+  return l.variants[((state.variant % n) + n) % n];
 }
 
 function switchVariant() {
   state.variant++;
+}
+
+// ---------- 撮影モード（ボタンを隠す） ----------
+let toastTimer = null;
+function showToast(msg, ms = 1800) {
+  const t = $("toast");
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.classList.remove("fade");
+  t.hidden = false;
+  toastTimer = setTimeout(() => {
+    t.classList.add("fade");
+    toastTimer = setTimeout(() => { t.hidden = true; }, 400);
+  }, ms);
+}
+
+function setClean(on) {
+  state.clean = on;
+  $("controls").hidden = on;
+  $("cleanLayer").hidden = !on;
+  if (on) {
+    toggleMenu(false);
+    const canSwitch = !!state.current && state.current.layers.some((l) => l.variants);
+    showToast(canSwitch ? "画面タップで変面\n長押しでボタンを戻す" : "長押しでボタンを戻す");
+  } else {
+    showToast("ボタンを表示しました", 900);
+  }
+}
+
+function setupCleanLayer() {
+  const layer = $("cleanLayer");
+  const LONG_MS = 800;
+  let timer = null;
+  let switched = false;
+  layer.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (!e.isPrimary) return;
+    // 押した瞬間に変面（長押しで戻るときは取り消す）
+    switched = !!state.current && state.current.layers.some((l) => l.variants);
+    if (switched) switchVariant();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (switched) state.variant--;
+      setClean(false);
+    }, LONG_MS);
+  });
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  layer.addEventListener("pointerup", cancel);
+  layer.addEventListener("pointercancel", cancel);
+  layer.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 function selectItem(item) {
@@ -429,6 +482,8 @@ async function init() {
   // pointerdown で反応させて、押した瞬間に切り替わるようにする
   $("switchBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); switchVariant(); });
   document.addEventListener("keydown", (e) => { if (e.code === "Space" && state.running) switchVariant(); });
+  $("cleanBtn").addEventListener("click", () => setClean(true));
+  setupCleanLayer();
   $("flipBtn").addEventListener("click", async () => {
     try {
       await startCamera(state.facing === "user" ? "environment" : "user");
