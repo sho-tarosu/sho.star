@@ -55,9 +55,9 @@ async function loadConfig() {
       const layer = { anchor: "forehead", width: 1, offsetX: 0, offsetY: 0, rotate: 0, ...l };
       // variants: 切り替えボタンで入れ替わる候補（例：マスク A → マスク B）
       if (Array.isArray(l.variants) && l.variants.length) {
-        layer.variants = l.variants.map((v) => ({
-          anchor: layer.anchor, width: 1, offsetX: 0, offsetY: 0, rotate: 0, ...v,
-        }));
+        // 大きさ・位置は親レイヤーの値を引き継ぎ、候補ごとに上書きできる
+        const { variants, src, ...base } = layer;
+        layer.variants = l.variants.map((v) => ({ ...base, ...v }));
       }
       return layer;
     }),
