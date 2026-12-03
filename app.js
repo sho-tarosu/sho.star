@@ -258,8 +258,10 @@ async function createLandmarker(numFaces) {
 // ---------- 描画 ----------
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.round(canvas.clientWidth * dpr);
-  const h = Math.round(canvas.clientHeight * dpr);
+  if (state.recording) return; // 録画中はサイズを固定（途中で変わると動画が壊れる）
+  // 動画のエンコーダは偶数サイズが必要なので偶数にそろえる
+  const w = Math.round(canvas.clientWidth * dpr) & ~1;
+  const h = Math.round(canvas.clientHeight * dpr) & ~1;
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
     canvas.height = h;
@@ -397,6 +399,36 @@ function loop() {
 
 // ---------- 撮影 ----------
 let lastBlob = null;
+let lastUrl = null;
+
+function showPreview(blob) {
+  lastBlob = blob;
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(blob);
+  const isVideo = blob.type.startsWith("video/");
+  const img = $("previewImg");
+  const vid = $("previewVideo");
+  img.hidden = isVideo;
+  vid.hidden = !isVideo;
+  if (isVideo) {
+    img.removeAttribute("src");
+    vid.src = lastUrl;
+    vid.play().catch(() => {});
+  } else {
+    vid.removeAttribute("src");
+    img.src = lastUrl;
+  }
+  $("previewHint").textContent = isVideo
+    ? "「保存・共有」→「ビデオを保存」で写真アプリに保存できます"
+    : "長押しでも保存できます";
+  $("preview").hidden = false;
+}
+
+function closePreview() {
+  const vid = $("previewVideo");
+  vid.pause();
+  $("preview").hidden = true;
+}
 
 function capture() {
   const flash = $("flash");
@@ -404,19 +436,128 @@ function capture() {
   requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove("on")));
   render();
   canvas.toBlob((blob) => {
-    if (!blob) return;
-    lastBlob = blob;
-    const img = $("previewImg");
-    if (img.src) URL.revokeObjectURL(img.src);
-    img.src = URL.createObjectURL(blob);
-    $("preview").hidden = false;
+    if (blob) showPreview(blob);
   }, "image/png");
+}
+
+// ---------- 動画撮影 ----------
+// canvas（カメラ映像＋マスク）だけを録画するので、ボタンや画面の表示は映らない
+const rec = { recorder: null, chunks: [], mic: null, startedAt: 0, timer: null };
+
+function pickMimeType() {
+  const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+  ];
+  if (!window.MediaRecorder) return null;
+  return candidates.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
+}
+
+function setMode(mode) {
+  if (state.recording) return;
+  state.mode = mode;
+  for (const b of $("modeToggle").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  }
+  $("shutterBtn").classList.toggle("video", mode === "video");
+  $("shutterBtn").setAttribute("aria-label", mode === "video" ? "録画開始" : "撮影");
+}
+
+async function getMic() {
+  if (rec.mic && rec.mic.getAudioTracks().some((t) => t.readyState === "live")) return rec.mic;
+  try {
+    rec.mic = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+      video: false,
+    });
+  } catch (e) {
+    console.warn("マイクを使えないので音声なしで録画します", e);
+    rec.mic = null;
+  }
+  return rec.mic;
+}
+
+function updateRecTime() {
+  const s = Math.floor((performance.now() - rec.startedAt) / 1000);
+  $("recTime").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+async function startRecording() {
+  const mimeType = pickMimeType();
+  if (mimeType === null || !canvas.captureStream) {
+    showToast("このブラウザでは動画撮影に対応していません", 2500);
+    return;
+  }
+  const stream = canvas.captureStream(30);
+  const mic = await getMic();
+  if (mic) mic.getAudioTracks().forEach((t) => stream.addTrack(t));
+
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: 8_000_000 });
+  } catch (e) {
+    recorder = new MediaRecorder(stream);
+  }
+  rec.recorder = recorder;
+  rec.chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+  recorder.onstop = () => {
+    stream.getVideoTracks().forEach((t) => t.stop());
+    const type = (recorder.mimeType || mimeType || "video/mp4").split(";")[0];
+    const blob = new Blob(rec.chunks, { type });
+    rec.chunks = [];
+    if (blob.size) showPreview(blob);
+    else showToast("録画に失敗しました", 2500);
+  };
+  recorder.start(1000);
+  state.recording = true;
+  rec.startedAt = performance.now();
+  updateRecTime();
+  rec.timer = setInterval(updateRecTime, 250);
+  $("recIndicator").hidden = false;
+  $("shutterBtn").classList.add("recording");
+  $("shutterBtn").setAttribute("aria-label", "録画停止");
+  $("modeToggle").classList.add("locked");
+}
+
+function stopRecording() {
+  if (!rec.recorder) return;
+  clearInterval(rec.timer);
+  if (rec.recorder.state !== "inactive") rec.recorder.stop();
+  rec.recorder = null;
+  state.recording = false;
+  $("recIndicator").hidden = true;
+  $("shutterBtn").classList.remove("recording");
+  $("shutterBtn").setAttribute("aria-label", "録画開始");
+  $("modeToggle").classList.remove("locked");
+}
+
+let recBusy = false;
+async function onShutter() {
+  if (state.mode !== "video") { capture(); return; }
+  if (recBusy) return;
+  recBusy = true;
+  try {
+    if (state.recording) stopRecording();
+    else await startRecording();
+  } catch (e) {
+    console.error(e);
+    showToast(`録画できませんでした：${e.message || e}`, 3000);
+    stopRecording();
+  } finally {
+    recBusy = false;
+  }
 }
 
 async function saveCapture() {
   if (!lastBlob) return;
-  const name = `face-ar-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
-  const file = new File([lastBlob], name, { type: "image/png" });
+  const ext = lastBlob.type.includes("mp4") ? "mp4" : lastBlob.type.includes("webm") ? "webm" : "png";
+  const name = `face-ar-${new Date().toISOString().replace(/[:.]/g, "-")}.${ext}`;
+  const file = new File([lastBlob], name, { type: lastBlob.type || "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
@@ -476,9 +617,16 @@ async function init() {
 
   $("startBtn").addEventListener("click", start);
   $("itemBtn").addEventListener("click", () => toggleMenu());
-  $("shutterBtn").addEventListener("click", capture);
+  $("shutterBtn").addEventListener("click", onShutter);
+  for (const b of $("modeToggle").querySelectorAll("button")) {
+    b.addEventListener("click", () => setMode(b.dataset.mode));
+  }
+  // アプリが裏に回ったら録画を止めて保存できるようにする
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && state.recording) stopRecording();
+  });
   $("saveBtn").addEventListener("click", saveCapture);
-  $("closePreviewBtn").addEventListener("click", () => { $("preview").hidden = true; });
+  $("closePreviewBtn").addEventListener("click", closePreview);
   // pointerdown で反応させて、押した瞬間に切り替わるようにする
   $("switchBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); switchVariant(); });
   document.addEventListener("keydown", (e) => { if (e.code === "Space" && state.running) switchVariant(); });

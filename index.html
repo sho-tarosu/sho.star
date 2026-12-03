@@ -67,9 +67,16 @@
           <span id="switchLabel">変面</span>
         </button>
       </span>
-      <button id="shutterBtn" class="shutter" type="button" aria-label="撮影">
-        <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
-      </button>
+      <div class="shutter-wrap">
+        <div id="modeToggle" class="mode-toggle" role="group" aria-label="撮影モード">
+          <button type="button" data-mode="photo" aria-pressed="true">写真</button>
+          <button type="button" data-mode="video" aria-pressed="false">動画</button>
+        </div>
+        <button id="shutterBtn" class="shutter" type="button" aria-label="撮影">
+          <svg class="cam-icon" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+          <span class="rec-dot" aria-hidden="true"></span>
+        </button>
+      </div>
       <button id="itemBtn" class="round-btn item-btn" type="button" aria-label="アイテムを選ぶ">
         <svg viewBox="0 0 48 24" width="52" height="26" aria-hidden="true"><path fill="currentColor" d="M2 8h44v3h-2a10 10 0 0 1-20 1 10 10 0 0 1-20-1H2z"/></svg>
       </button>
@@ -80,13 +87,17 @@
   <section id="preview" class="panel-wrap" hidden>
     <div class="panel preview-panel">
       <img id="previewImg" alt="撮影した写真">
-      <p class="hint">長押しでも保存できます</p>
+      <video id="previewVideo" playsinline controls loop hidden></video>
+      <p id="previewHint" class="hint">長押しでも保存できます</p>
       <div class="preview-actions">
         <button id="saveBtn" class="start-btn small" type="button">保存・共有</button>
         <button id="closePreviewBtn" class="start-btn small ghost" type="button">閉じる</button>
       </div>
     </div>
   </section>
+
+  <!-- 録画中の表示（画面に出るだけで、動画には映らない） -->
+  <div id="recIndicator" class="rec-indicator" hidden><span class="dot"></span><span id="recTime">00:00</span></div>
 
   <div id="flash" class="flash"></div>
 
